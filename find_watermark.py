@@ -9,9 +9,11 @@ Logo:    a neuron whose bias is hugely negative compared with its input weights
          (bias / |input weights| < -20). It can never switch on, whatever it reads.
 Outline: a neuron whose output weights point exactly opposite to its input weights
          (cosine < -0.99). It writes back the opposite of what it reads.
+Identifier: a 32-bit number trained into the outline neurons with a public sign pattern; it identifies
+         the network, like a UUID, and follows it through fine-tuning. It proves nothing.
 Seal:    an Ed25519 signature written in the unused input weights of the logo neurons
          (components 128-191 of every logo row, the same 64 bytes in every row, one byte per number).
-         It signs a fixed architecture line, the SHA-256 of rete.json as published and the SHA-256 of
+         It signs a fixed line naming the seal version and the architecture, the SHA-256 of rete.json as published and the SHA-256 of
          rete.bin with the seal area set to zero. By default it is checked against the Particle Software
          public key below: compare its fingerprint with the one published at
          https://particlesoftware.eu/keys/ (a copy showing any other key is not ours). With --key it is
@@ -52,7 +54,7 @@ def tensor(name):
     return flat[e["offset"]:e["offset"] + e["n"]].reshape(e["shape"])
 
 PUBLIC_KEY = bytes.fromhex("c9617e11403754eef18f51af37edc32dd6695dd8780106f5844af98acd18ee1d")
-SEAL_PREFIX = b"particlesoftware.eu network seal v2\nbyte-gpt L6 D256 H8 FF1024 gelu\n"
+SEAL_PREFIX = b"neural network seal v1\nbyte-gpt L6 D256 H8 FF1024 gelu\n"
 SEAL_COLS = slice(128, 192)
 
 # Ed25519 verification (RFC 8032, section 6), plain Python, no libraries.
@@ -105,10 +107,26 @@ for layer in range(6):
         outline = ~logo & (n_in > 0) & (n_out > 0) & (cos < -0.99)
     print(f"sheet {layer + 1}: logo {logo.sum():4d} neurons, outline {outline.sum():4d} neurons")
     if layer == 0:
+        outline0 = np.where(outline)[0]
         grid = ["".join("#" if logo[r * 32 + c] else ("+" if outline[r * 32 + c] else ".") for c in range(32)) for r in range(32)]
 
 print("\nsheet 1  (# logo, + outline, . other neurons)\n")
 print("\n".join(grid))
+
+# The trained identifier: 32 bits, four copies, in components 10-137 of the outline rows, spread by a public sign pattern.
+# It identifies the network (like a UUID) and follows it through fine-tuning; it proves nothing (the seal does).
+ID_PATTERN = bytes.fromhex("248df190be634c7eaa494aab66e1c63dfc1fb282e393c8c5e1bf8e8ea98109ab")
+print()
+if len(outline0):
+    import hmac
+    s = np.array([[1.0 if hmac.new(ID_PATTERN, f"ponte v1 {r} {m}".encode(), hashlib.sha256).digest()[0] & 1 else -1.0
+                   for m in range(128)] for r in range(len(outline0))], dtype=np.float32)
+    d = (s * tensor("b.0.ff.0.weight")[outline0][:, 10:138]).mean(0).reshape(4, 32).sum(0)
+    print(f"trained identifier: {sum(1 << k for k in range(32) if d[k] > 0)} (read from the {len(outline0)} outline neurons;"
+          f" weakest bit {np.abs(d).min() / np.abs(d).mean():.2f} of the average bit; a network that never carried one"
+          " reads a random number, usually with a weak bit near 0)")
+else:
+    print("trained identifier: no outline neurons, nothing to read")
 
 # The seal
 raw = np.frombuffer(bin_bytes, dtype="<u2")

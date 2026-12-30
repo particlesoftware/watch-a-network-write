@@ -3,7 +3,10 @@
 A small but real language model that runs entirely in your browser, in plain JavaScript with no libraries.
 Press a button, watch its neurons light up, read what it writes. What you type never leaves your browser.
 
-Live: https://particlesoftware.eu/network/ (weights `rete.bin`, SHA-256 `2bb6306e6feab45c16a0d355ad00b40ee752de68325359dd39145380bc6ed198`)
+Live: https://particlesoftware.eu/network/ (weights `rete.bin`, SHA-256 `eb7931333e45fa2df1c46f6146d35fea3e7fb00c50bc8e458c527c5417cb8113`)
+
+Screenshots of the mark, of a changed copy and of the checker: [DEMO.md](DEMO.md).
+Paper: [Neural network branding](https://doi.org/10.5281/zenodo.25814037) (DOI 10.5281/zenodo.25814037).
 
 ## What it is
 
@@ -58,7 +61,7 @@ Sheet 1 carries our mark, written into the network itself and found from the wei
   the stories much more than removing the same number of random neurons.
 - **Seal.** The unused input weights of the logo neurons (components 128-191 of each of the 108 rows, the same
   64 bytes in every row, one byte per number) carry an Ed25519 digital signature by Particle Software. It signs a
-  fixed architecture line, the SHA-256 of `rete.json` exactly as published and the SHA-256 of `rete.bin` with those
+  fixed line naming the seal version and the architecture, the SHA-256 of `rete.json` exactly as published and the SHA-256 of `rete.bin` with those
   108 x 64 numbers set to zero. `find_watermark.py` and the page check it with our public key
   `c9617e11403754eef18f51af37edc32dd6695dd8780106f5844af98acd18ee1d`, fingerprint (SHA-256 of the 32 key bytes)
   `655bb660a4772aa77cd074feed273b3193abe506452be8851d39c5626f8f71ff`. If you got these files from a copy, the key inside them proves nothing on its own:
@@ -67,9 +70,14 @@ Sheet 1 carries our mark, written into the network itself and found from the wei
   Ed25519 in Web Crypto and an https or localhost address.
 
 How it was made: the network was trained from the start with the mark built in. The logo neurons were created dead
-and, writing nothing, received no training. The outline neurons had their output weights tied to minus their input
+and, writing nothing, received no gradient (only weight decay shrank their numbers a little). The outline neurons had their output weights tied to minus their input
 weights during the whole training. The seal was written after training, into numbers that never reach the output,
-so the network computes exactly the same with or without it. The other five sheets carry nothing.
+so the network computes exactly the same with or without it. The outline also carries a trained identifier, written into
+its starting weights before training: the 32-bit number 20261231, spread over the outline's weights with a public sign
+pattern. It works like a UUID: it names this network and follows it through fine-tuning and compression, so a modified
+copy can be linked back to this file, while the seal only covers the exact file. `find_watermark.py` reads it. In this
+file it is covered by the seal, so rewriting it invalidates the seal; modified copies are not certified by us, and on
+them the identifier only points to the original file: it gives no guarantee that the network is genuine. The other five sheets carry nothing.
 
 **What it is and what it is not.** The drawing alone is easy to copy: anyone who knows the construction can plant
 logo and outline in another network. That is allowed: the drawing is part of this work and is covered by the licence
@@ -81,21 +89,22 @@ code or the other files: any change to the weights, the index or the seal number
 any re-save or conversion of the weights (another format, quantisation, fine-tuning). And anyone can remove mark and seal from this network:
 
 - Rewriting the 108 logo biases (or deleting those neurons) removes the logo and leaves the output bit-identical.
-- Adding random noise of about 15 to 20% of their size to the outline's output weights pushes all 148 above the
+- Adding random noise of about 15% of their size to the outline's output weights pushes all 148 out of the
   cosine threshold (with 10% they are all still found). The output changes slightly: the largest change in a
   next-letter score stays under 1% of the top score, and the stories stay fluent.
 - Shuffling the order of the neurons keeps the output identical but scrambles the drawing.
 
-The training code, the full method, a second mark trained into the network (a serial number) and the known attacks
-will be described in a separate repository with a paper. Meanwhile, you are welcome to try to remove it.
+The full method, the second, trained mark and the known attacks are described in the paper and in the companion
+watermark repository, which has the code to draw the mark (the training script is not released). You are welcome to try
+to remove the mark.
 
 ## Seal your own network, step by step
 
 The drawing is free to use under the licence; the signature is personal. With your own key you can seal a
 network so that anyone can check that **you signed** these exact files. A seal says who signed, not who built the
-network: anyone can seal a copy of someone else's network with their own key. Today the only network carrying
-the mark is this one, since the construction is not published yet, so the steps below are a practice run on it;
-they will work the same way on your own networks.
+network: anyone can seal a copy of someone else's network with their own key. The steps below are a practice run
+on this network; to draw the mark in a network of your own, see the watermark repository.
+The scripts expect this architecture and tensor layout, which the signed line names.
 
 You need a terminal and Python 3 with numpy. Nothing else: no account, no service, no extra software. Everything
 happens on your computer.

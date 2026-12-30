@@ -231,7 +231,7 @@ function testoMarchio() {
   const chiave = `<code>${CHIAVE_PUBBLICA.slice(0, 8)}…${CHIAVE_PUBBLICA.slice(-4)}</code>`;
   const firma = {
     valid: `<b>Yes, and it is signed.</b> The dark blue neurons also carry a digital signature, checked by your browser with the key ${chiave}, the one Particle Software publishes at <a href="https://particlesoftware.eu/keys/">particlesoftware.eu/keys</a> (a copy showing any other key is not ours): these weights and this index are exactly the ones we signed. Nobody without our private key can make a valid signature, so nobody can present another network as signed by us. `,
-    invalid: "<b>There is a copy of our mark, but the signature does not match.</b> Either the numbers were changed after we signed them, or the mark was copied into another network: this is not a network we signed. ",
+    invalid: "<b>There is a copy of our mark, but the signature does not match.</b> Either the numbers were changed after we signed them, or the mark was copied into another network, or it was signed with another key: this is not a network we signed. ",
     none: "<b>There is a copy of our mark, but no signature.</b> ",
     unsupported: "<b>Yes.</b> (This browser cannot check digital signatures here: it needs Ed25519 support and an https or localhost page. <code>find_watermark.py</code> can check it.) ",
     error: "<b>Yes.</b> (The signature could not be checked: the files may be damaged.) ",
@@ -244,7 +244,7 @@ function testoMarchio() {
 }
 // The seal: an Ed25519 signature by Particle Software, one byte per number in components 128-191 of the
 // input weights of every logo neuron (unused: those neurons never fire and write nothing). It signs a fixed
-// architecture line, the SHA-256 of rete.json as served and the SHA-256 of rete.bin with those numbers set to
+// line naming the seal version and the architecture, the SHA-256 of rete.json as served and the SHA-256 of rete.bin with those numbers set to
 // zero. Public key below, also published at https://particlesoftware.eu/keys/; the private key stays with us.
 const CHIAVE_PUBBLICA = "c9617e11403754eef18f51af37edc32dd6695dd8780106f5844af98acd18ee1d";
 async function verificaSigillo(idx, idxBytes, buf) {
@@ -263,7 +263,7 @@ async function verificaSigillo(idx, idxBytes, buf) {
   for (const r of righe) for (let c = 128; c < 192; c++) copia[off + r * 256 + c] = 0;
   const h1 = new Uint8Array(await crypto.subtle.digest("SHA-256", idxBytes));
   const h2 = new Uint8Array(await crypto.subtle.digest("SHA-256", copia.buffer));
-  const pre = new TextEncoder().encode("particlesoftware.eu network seal v2\nbyte-gpt L6 D256 H8 FF1024 gelu\n"), msg = new Uint8Array(pre.length + 64);
+  const pre = new TextEncoder().encode("neural network seal v1\nbyte-gpt L6 D256 H8 FF1024 gelu\n"), msg = new Uint8Array(pre.length + 64);
   msg.set(pre); msg.set(h1, pre.length); msg.set(h2, pre.length + 32);
   let k;
   try { k = await crypto.subtle.importKey("raw", Uint8Array.from(CHIAVE_PUBBLICA.match(/../g), h => parseInt(h, 16)), { name: "Ed25519" }, false, ["verify"]); }
@@ -300,6 +300,11 @@ Promise.all([fetch("rete.json").then(r => r.arrayBuffer()), fetch("rete.bin").th
   $("scrivi").textContent = "Write";
   ricomincia();
 }).catch(() => { $("scrivi").textContent = "Could not load the network"; });
+</script>
+<script>
+// Anonymous visit statistics on particlesoftware.eu (no cookies, no IP stored); does nothing elsewhere.
+if (location.hostname.endsWith("particlesoftware.eu")) fetch("../count.php", { method: "POST", cache: "no-store", headers: { "Content-Type": "application/json" },
+  body: JSON.stringify({ page: "network", ref: document.referrer || "" }) }).catch(() => {});
 </script>
 </body>
 </html>

@@ -21,7 +21,7 @@ that is fine on your own computer, do not run it as a service for others.)
 import base64, hashlib, json, os, sys
 import numpy as np
 
-PREFIX = b"particlesoftware.eu network seal v2\nbyte-gpt L6 D256 H8 FF1024 gelu\n"
+PREFIX = b"neural network seal v1\nbyte-gpt L6 D256 H8 FF1024 gelu\n"
 COLS = np.arange(128, 192)
 PKCS8_HEAD = bytes.fromhex("302e020100300506032b657004220420")   # DER header of an Ed25519 private key
 
