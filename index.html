@@ -291,7 +291,7 @@ $("temp").oninput = () => { $("tempv").textContent = (+$("temp").value).toFixed(
 let attesaAvvio = null;
 $("avvio").oninput = () => { clearTimeout(attesaAvvio); attesaAvvio = setTimeout(() => { if (!corsa) ricomincia(); }, 400); };
 
-Promise.all([fetch("rete.json").then(r => r.arrayBuffer()), fetch("rete.bin").then(r => r.arrayBuffer())]).then(([idxBytes, buf]) => {
+Promise.all([fetch("rete.json", { cache: "no-cache" }).then(r => r.arrayBuffer()), fetch("rete.bin", { cache: "no-cache" }).then(r => r.arrayBuffer())]).then(([idxBytes, buf]) => {
   const idx = JSON.parse(new TextDecoder().decode(idxBytes));
   net = new Rete.Net(idx, buf);
   marchio = trovaMarchio(net.P);
