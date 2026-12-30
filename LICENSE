@@ -1,0 +1,41 @@
+Particle Community License, version 1.0
+
+Copyright (c) 2026 Particle Group SRL (Particle Software). All rights reserved except as granted below.
+
+1. Definitions
+"Work" means the source code, model weights and documentation in this repository, and any part of them.
+"Derivative" means any work based on the Work, including modified code and models trained, fine-tuned, merged or
+distilled from the weights.
+"You" means the individual or legal entity exercising rights under this license, together with its affiliates
+(entities that control, are controlled by, or are under common control with it).
+"Annual Revenue" means the total gross revenue of You in the most recent fiscal year, from any source.
+"Threshold" means an Annual Revenue of EUR 10,000,000 (ten million euros) or the equivalent in another currency.
+
+2. Free license
+If Your Annual Revenue is below the Threshold, or if You use the Work only for research, teaching, or personal
+non-commercial purposes, You may use, copy, modify, distribute and sublicense the Work and Derivatives, for any purpose
+including commercial use, free of charge, under the conditions of section 3.
+
+3. Conditions
+a) Attribution. Every distribution of the Work or of a Derivative, and the documentation, "about" page or model card of
+   any product or service that uses it, must state: "Based on work by Particle Software (Particle Group),
+   https://particlesoftware.eu".
+b) License notice. Distributions of the Work or of a Derivative must include a copy of this license.
+c) Watermarks. There is no prohibition on studying, detecting or removing watermarks. You are welcome to try.
+   Removing a watermark does not remove the obligations of this license.
+
+4. Above the Threshold
+If Your Annual Revenue reaches the Threshold, the free license in section 2 no longer applies to commercial use. To
+continue such use You need a separate commercial license from Particle Group, for a fee agreed in writing. Contact:
+a.silvi@particlesoftware.eu. Use already made while below the Threshold remains licensed.
+
+5. No warranty, no liability
+The Work is provided "as is", without warranty of any kind. To the extent permitted by law, the licensor is not liable
+for any damage arising from the use of the Work.
+
+6. Termination
+If You breach this license and do not cure the breach within 30 days of notice, the rights granted to You end.
+
+7. Governing law
+This license is governed by Belgian law. The courts of Brussels have jurisdiction.
+

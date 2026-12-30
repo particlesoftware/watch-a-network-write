@@ -1,0 +1,305 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch a neural network write · Particle Software</title>
+<meta name="description" content="A small but real neural network that runs in your browser. Press a button, watch its neurons light up, read what it writes.">
+<style>
+:root { --fondo:#fbfbfa; --carta:#fff; --testo:#1f2329; --tenue:#61666e; --linea:#e3e3df; --verde:#60a048; --verde2:#4f8a2e; --spento:#3a3f47;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+@media (prefers-color-scheme: dark) { :root { --fondo:#0c0e14; --carta:#151925; --testo:#eee6d6; --tenue:#a3a8b0; --linea:#2a2f3a; --spento:#c9ced6; } }
+* { box-sizing:border-box; margin:0; padding:0; }
+body { background:var(--fondo); color:var(--testo); font-family:var(--sans); line-height:1.6; }
+.wrap { max-width:1060px; margin:0 auto; padding:24px 20px 60px; }
+h1 { font-size:1.9rem; line-height:1.2; margin:8px 0 6px; }
+h2 { font-size:1.3rem; margin:36px 0 10px; }
+h3 { font-size:1.05rem; margin:20px 0 6px; }
+p, li { color:var(--testo); max-width:72ch; }
+.sub { color:var(--tenue); margin-bottom:18px; }
+.box { background:var(--carta); border:1px solid var(--linea); border-radius:10px; padding:16px; margin:14px 0; }
+textarea { width:100%; font-family:var(--mono); font-size:0.95rem; padding:10px; border:1px solid var(--linea); border-radius:8px; background:var(--fondo); color:var(--testo); resize:vertical; }
+.row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-top:10px; }
+button { font:inherit; padding:8px 16px; border-radius:8px; border:1px solid var(--verde2); background:var(--verde); color:#fff; cursor:pointer; }
+button.sec { background:transparent; color:var(--testo); border-color:var(--linea); }
+button:disabled { opacity:0.5; cursor:default; }
+.chip { font-size:0.85rem; padding:4px 10px; border-radius:20px; border:1px solid var(--linea); background:transparent; color:var(--testo); }
+label { font-size:0.9rem; color:var(--tenue); }
+#testo { font-family:var(--mono); white-space:pre-wrap; min-height:5.5em; font-size:1rem; }
+#testo .p { color:var(--tenue); }
+#testo .ult { background:var(--verde); color:#fff; border-radius:3px; }
+.gara { display:grid; grid-template-columns:4.5em 1fr 3.5em; gap:4px 8px; align-items:center; font-family:var(--mono); font-size:0.9rem; max-width:460px; }
+.barra { height:12px; background:var(--verde); border-radius:0 4px 4px 0; }
+.lastre { display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:14px; }
+@media (max-width:760px) { .lastre { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+.lastra canvas { width:100%; image-rendering:pixelated; border-radius:6px; border:1px solid var(--linea); cursor:crosshair; display:block; }
+.lastra .tit { font-size:0.9rem; font-weight:600; margin-bottom:4px; }
+.teste { font-family:var(--mono); font-size:0.75rem; color:var(--tenue); margin-top:4px; word-break:break-all; }
+#tip { position:fixed; pointer-events:none; background:var(--testo); color:var(--fondo); font-size:0.8rem; padding:4px 8px; border-radius:6px; display:none; z-index:20; }
+.nota { font-size:0.85rem; color:var(--tenue); }
+ol, ul { padding-left:1.3em; }
+li { margin:4px 0; }
+a { color:var(--verde2); }
+details.manuale summary { cursor:pointer; font-weight:600; }
+details.manuale[open] summary { margin-bottom:6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <p class="nota"><a href="../">Particle Software</a></p>
+  <h1>Watch a neural network write</h1>
+  <p class="sub">A small but real language model, running entirely in your browser. Press a button, watch its neurons light up, read what it writes. What you type never leaves your browser.<br>A playground for enthusiasts. Curious what it read? It learned from a selection of 3,150 stories taken from a public collection: <a href="https://huggingface.co/datasets/roneneldan/TinyStories" target="_blank" rel="noopener">the TinyStories dataset</a>.</p>
+
+  <details class="box manuale">
+    <summary>Manual for the curious: what you are looking at and how to use it</summary>
+
+  <h3 style="margin-top:8px">What is this?</h3>
+  <p>A neural network with about 5 million numbers, trained by us on 3,150 simple children's stories (a selection from the public collection linked at the top). It is tiny compared with the systems you read about in the news, but the mechanism is the same: numbers go in, flow through layers of neurons, and a guess comes out. Here you can watch every step.</p>
+
+  <h3>How to use it</h3>
+  <ol>
+    <li>Write the beginning of a story in the box, or pick one of the examples.</li>
+    <li>Press <b>Write</b>. The network adds one letter at a time.</li>
+    <li>Press <b>One letter</b> to go slowly and look at the sheets after each letter.</li>
+    <li>Click on neurons to switch them off, then write again and see what changes.</li>
+  </ol>
+
+  <h3>What you are looking at</h3>
+  <ul>
+    <li><b>Letters, not words.</b> The network reads and writes one character at a time. It has no dictionary: everything it knows about words, names and sentences, it learned from examples.</li>
+    <li><b>Sheets.</b> The network is a stack of six layers. Each one takes what the previous one produced and refines it. In models like this, the first sheets usually deal more with the shape of the text (spaces, capitals, the start of a word) and the later ones more with what comes next. Each network organises itself a little differently.</li>
+    <li><b>Neurons.</b> Each square is a small calculator that lights up for certain patterns. A single neuron rarely means something on its own: meaning lives in groups.</li>
+    <li><b>Attention heads.</b> Each sheet has 8 heads that look back at earlier letters. Under each sheet you see the letter each head looks at most. When the network writes a name that appeared earlier, a head may be looking back at that name.</li>
+    <li><b>The race.</b> At every step all 256 possible characters compete. The bars show the five strongest. Creativity decides how often a less likely letter wins.</li>
+  </ul>
+
+  <h3>Things to try</h3>
+  <ul>
+    <li>Use a name the network has never seen, like <i>Vop</i>, in the first sentence, then let it write. Does it come back to the name?</li>
+    <li>Set creativity to 0: the network always picks the strongest letter and tends to repeat itself.</li>
+    <li>Write twice with the same start, seed, creativity and switched-off neurons, in the same browser: you get exactly the same story. The network is a calculation, not a mood. (At creativity 0 the seed has no effect.)</li>
+    <li>Switch off the brightest neurons of sheet 6 and write again. Then try the same on sheet 1. Which one breaks the text more?</li>
+  </ul>
+
+  <h3>What it is not</h3>
+  <p>It does not understand. It does not know what a girl, a dog or a name is. It only knows which letters tend to follow the text so far, learned from many stories. Everything you see is probability, made visible.</p>
+
+  </details>
+
+  <div class="box">
+    <label for="avvio">Start of the story (the network continues it)</label>
+    <textarea id="avvio" rows="2" maxlength="300">Once upon a time, there was a little girl named</textarea>
+    <div class="row" id="preset"></div>
+    <div class="row">
+      <button id="scrivi" disabled>Loading the network…</button>
+      <button id="passo" class="sec" disabled>One letter</button>
+      <button id="ferma" class="sec" disabled>Stop</button>
+      <button id="riaccendi" class="sec" disabled>Switch all neurons back on</button>
+      <button id="marchio" class="sec" aria-pressed="false" disabled>Is there a watermark in this neural network?</button>
+    </div>
+    <div class="row">
+      <label>Creativity <input id="temp" type="range" min="0" max="1.2" step="0.05" value="0.7"> <span id="tempv">0.70</span></label>
+      <label>Seed <input id="seme" type="number" value="7" min="0" style="width:5em"></label>
+      <span class="nota" id="stato"></span>
+    </div>
+  </div>
+
+  <div class="box"><div id="testo"></div></div>
+
+  <div class="box">
+    <h3 style="margin-top:0">The race for the next letter</h3>
+    <div class="gara" id="gara"></div>
+  </div>
+
+  <h2>The six sheets</h2>
+  <p class="nota">Each square is one neuron (1,024 per sheet). Brighter green means more active for the letter just read. Hover to read a neuron, click to switch it off (it turns grey). Under each sheet: for each of its 8 attention heads, the letter it looks at most, with how much attention it gets.</p>
+  <p class="nota" id="notamarchio" hidden></p>
+  <div class="lastre" id="lastre"></div>
+
+  <p class="nota" style="margin-top:30px">Model: 6 layers, 256 wide, 8 heads, 1,024 neurons per layer, about 5 million numbers, trained by Particle Software on 3,150 unmodified stories from the <a href="https://huggingface.co/datasets/roneneldan/TinyStories" target="_blank" rel="noopener">TinyStories dataset</a> (Eldan and Li, 2023, <a href="https://arxiv.org/abs/2305.07759" target="_blank" rel="noopener">paper</a>; stories generated by the authors with GPT-3.5 and GPT-4; dataset licence <a href="https://cdla.dev/sharing-1-0/" target="_blank" rel="noopener">CDLA-Sharing-1.0</a>), read 30 times over. The whole calculation runs in your browser in plain JavaScript. Particle Software, a division of Particle Group, Brussels.</p>
+</div>
+<div id="tip"></div>
+<script src="motore.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const PRESET = ["Once upon a time, there was a little girl named", "One day, Tom went to the park with his dog. The dog", "Lily and Ben were friends. One day, Lily said, \"", "Once upon a time, there was a boy named Vop. Vop"];
+let marchio = null, mostraMarchio = false, sigillo = "checking";
+let net = null, corsa = false, ultimo = null, rnd = null, giroId = 0, timer = null;
+let byteInizio = new Uint8Array(0), byteScritti = [];
+const lastre = [], dec = new TextDecoder();
+
+for (const p of PRESET) { const b = document.createElement("button"); b.className = "chip"; b.textContent = p.length > 34 ? p.slice(0, 34) + "…" : p; b.onclick = () => { $("avvio").value = p; ricomincia(); }; $("preset").appendChild(b); }
+
+for (let l = 0; l < 6; l++) {
+  const d = document.createElement("div"); d.className = "lastra";
+  d.innerHTML = `<div class="tit">Sheet ${l + 1}</div><canvas width="32" height="32"></canvas><div class="teste"></div>`;
+  $("lastre").appendChild(d);
+  const c = d.querySelector("canvas"); lastre.push({ c, ctx: c.getContext("2d"), teste: d.querySelector(".teste") });
+  c.addEventListener("pointermove", e => { if (e.pointerType !== "mouse") return; const i = cella(c, e); const v0 = ultimo ? ultimo.neurons[l][i] : 0, v = Math.abs(v0) < 0.005 ? 0 : v0, wm = marchio ? (marchio[l].logo.has(i) ? " (watermark: logo, always silent)" : marchio[l].bordo.has(i) ? " (watermark: outline)" : "") : ""; mostraTip(e, `Sheet ${l + 1}, neuron ${i}: ${v.toFixed(2)}${net && net.silenced[l].has(i) ? " (off)" : ""}${wm}`); });
+  c.addEventListener("pointerleave", nascondiTip);
+  c.addEventListener("pointerup", e => { if (!net) return; const i = cella(c, e); const s = net.silenced[l]; s.has(i) ? s.delete(i) : s.add(i); disegna(); $("stato").textContent = spentiTesto(); if (e.pointerType !== "mouse") nascondiTip(); });
+}
+function cella(c, e) { const r = c.getBoundingClientRect(); const x = Math.max(0, Math.min(31, Math.floor((e.clientX - r.left) / r.width * 32))), y = Math.max(0, Math.min(31, Math.floor((e.clientY - r.top) / r.height * 32))); return y * 32 + x; }
+function mostraTip(e, s) { const t = $("tip"); t.textContent = s; t.style.display = "block"; const w = t.offsetWidth; t.style.left = Math.min(e.clientX + 12, innerWidth - w - 8) + "px"; t.style.top = (e.clientY + 12) + "px"; }
+function nascondiTip() { $("tip").style.display = "none"; }
+function spentiTesto() { const n = net.silenced.reduce((a, s) => a + s.size, 0); return n ? `${n} neuron${n > 1 ? "s" : ""} switched off` : ""; }
+
+// one readable label per byte (positions count bytes, not characters)
+function etichetta(b) { if (b === undefined) return "·"; if (b === 32) return "␣"; if (b === 10) return "⏎"; if (b < 32 || b === 127) return "·"; if (b >= 128) return "…"; return String.fromCharCode(b); }
+function tuttiByte() { const a = new Uint8Array(byteInizio.length + byteScritti.length); a.set(byteInizio); a.set(byteScritti, byteInizio.length); return a; }
+
+function disegna() {
+  const tutto = tuttiByte();
+  for (let l = 0; l < 6; l++) {
+    const { ctx } = lastre[l], img = ctx.createImageData(32, 32), a = ultimo ? ultimo.neurons[l] : null;
+    const scuro = matchMedia("(prefers-color-scheme: dark)").matches, base = scuro ? [21, 25, 37] : [242, 241, 236];
+    let mx = 1e-6; if (a) for (const v of a) if (v > mx) mx = v;
+    for (let i = 0; i < 1024; i++) {
+      let r, g, b;
+      if (net && net.silenced[l].has(i)) { r = g = b = 128; }
+      else if (mostraMarchio && marchio && marchio[l].logo.has(i)) { if (scuro) { r = 60; g = 100; b = 230; } else { r = 30; g = 70; b = 200; } }
+      else if (mostraMarchio && marchio && marchio[l].bordo.has(i)) { r = 90; g = 150; b = 225; }
+      else { const k = a ? Math.pow(Math.max(0, a[i]) / mx, 0.6) : 0; r = base[0] + (96 - base[0]) * k; g = base[1] + (160 - base[1]) * k; b = base[2] + (72 - base[2]) * k; }
+      img.data.set([r, g, b, 255], i * 4);
+    }
+    ctx.putImageData(img, 0, 0);
+    lastre[l].teste.textContent = ultimo ? ultimo.heads[l].map((h, j) => `${j}:${etichetta(tutto[h.pos])} ${Math.round(h.weight * 100)}%`).join("  ") : "";
+  }
+}
+
+function mostraTesto() {
+  const t = $("testo"); t.textContent = "";
+  const p = document.createElement("span"); p.className = "p"; p.textContent = dec.decode(byteInizio); t.appendChild(p);
+  if (byteScritti.length) {
+    const testo = dec.decode(new Uint8Array(byteScritti)), chars = [...testo];
+    t.appendChild(document.createTextNode(chars.slice(0, -1).join("")));
+    const u = document.createElement("span"); u.className = "ult"; u.textContent = chars.slice(-1).join(""); t.appendChild(u);
+  }
+}
+function mostraGara() {
+  const g = $("gara"); g.textContent = ""; if (!ultimo) return;
+  const T = +$("temp").value; let p, ord;
+  if (T === 0) { const k = scegliMax(); p = new Float32Array(256); p[k] = 1; ord = [k, ...[...Array(256).keys()].filter(x => x !== k).sort((a, b) => ultimo.logits[b] - ultimo.logits[a]).slice(0, 4)]; }
+  else { p = Rete.softmax(ultimo.logits, T); ord = [...p.keys()].sort((a, b) => p[b] - p[a]).slice(0, 5); }
+  for (const k of ord) {
+    const a = document.createElement("span"); a.textContent = `"${etichetta(k)}"`;
+    const d = document.createElement("div"), bar = document.createElement("div"); bar.className = "barra"; bar.style.width = (p[k] * 100).toFixed(1) + "%"; d.appendChild(bar);
+    const c = document.createElement("span"); c.textContent = (p[k] * 100).toFixed(1) + "%";
+    g.append(a, d, c);
+  }
+}
+function scegliMax() { let k = 0; for (let i = 1; i < 256; i++) if (ultimo.logits[i] > ultimo.logits[k]) k = i; return k; }
+
+function ferma() { corsa = false; giroId++; if (timer) { clearTimeout(timer); timer = null; } }
+function ricomincia() {
+  if (!net) return; ferma(); net.reset(); byteScritti = []; ultimo = null;
+  byteInizio = new TextEncoder().encode($("avvio").value).slice(0, 300);
+  rnd = Rete.rng(+$("seme").value || 0);
+  for (const b of byteInizio) ultimo = net.step(b);
+  $("stato").textContent = byteInizio.length ? spentiTesto() : "Write at least one letter to start.";
+  mostraTesto(); mostraGara(); disegna();
+}
+function unaLettera() {
+  if (!net) return false;
+  if (!ultimo) ricomincia();
+  if (!ultimo) return false;
+  if (net.t >= 512) { ferma(); $("stato").textContent = "The network can hold 512 letters. Shorten the start, then press Write."; return false; }
+  const T = +$("temp").value; let k;
+  if (T === 0) k = scegliMax();
+  else { const p = Rete.softmax(ultimo.logits, T), u = rnd(); let c = 0; k = -1; for (let i = 0; i < 256; i++) { c += p[i]; if (u < c) { k = i; break; } } if (k < 0) k = scegliMax(); }
+  byteScritti.push(k); ultimo = net.step(k);
+  mostraTesto(); mostraGara(); disegna(); return true;
+}
+function scrivi() {
+  ricomincia(); if (!ultimo) return;
+  corsa = true; const mio = giroId; let n = 0;
+  const giro = () => { timer = null; if (!corsa || mio !== giroId || n++ >= 300) { if (mio === giroId) corsa = false; return; } if (unaLettera()) timer = setTimeout(giro, 25); };
+  giro();
+}
+
+$("scrivi").onclick = scrivi;
+$("passo").onclick = () => { ferma(); unaLettera(); };
+$("ferma").onclick = ferma;
+// The mark is read from the weights, not from a list: a neuron whose bias is hugely negative compared with
+// its input weights can never switch on (logo); a neuron whose output weights are the exact opposite of its
+// input weights writes back the opposite of what it reads (outline).
+// The answer under the button is written from what trovaMarchio found, not in advance.
+function testoMarchio() {
+  const fogli = marchio.map((m, l) => ({ l, logo: m.logo.size, bordo: m.bordo.size })).filter(m => m.logo || m.bordo);
+  if (!fogli.length) return "<b>No.</b> The page looked for our mark in the numbers of this network and found nothing.";
+  const chiave = `<code>${CHIAVE_PUBBLICA.slice(0, 8)}…${CHIAVE_PUBBLICA.slice(-4)}</code>`;
+  const firma = {
+    valid: `<b>Yes, and it is signed.</b> The dark blue neurons also carry a digital signature, checked by your browser with the key ${chiave}, the one Particle Software publishes at <a href="https://particlesoftware.eu/keys/">particlesoftware.eu/keys</a> (a copy showing any other key is not ours): these weights and this index are exactly the ones we signed. Nobody without our private key can make a valid signature, so nobody can present another network as signed by us. `,
+    invalid: "<b>There is a copy of our mark, but the signature does not match.</b> Either the numbers were changed after we signed them, or the mark was copied into another network: this is not a network we signed. ",
+    none: "<b>There is a copy of our mark, but no signature.</b> ",
+    unsupported: "<b>Yes.</b> (This browser cannot check digital signatures here: it needs Ed25519 support and an https or localhost page. <code>find_watermark.py</code> can check it.) ",
+    error: "<b>Yes.</b> (The signature could not be checked: the files may be damaged.) ",
+    checking: "<b>Yes.</b> (Still checking the signature.) " }[sigillo];
+  const dove = fogli.map(m => `sheet ${m.l + 1}: ${m.logo} dark blue, ${m.bordo} light blue`).join("; ");
+  return firma + `The page found our mark in the numbers of the network (${dove}). ` +
+    "Dark blue: dead neurons, whose bias is so negative that they can never fire, whatever the network reads; their output weights are zero, so they write nothing. " +
+    "Light blue: neurons whose output weights are the exact opposite of their input weights. These do take part in the calculation, and hiding the mark shows their activity again. " +
+    "The drawing alone is easy to copy into another network, and anyone can remove mark and signature from this one: what cannot be forged is the signature. Want to try?";
+}
+// The seal: an Ed25519 signature by Particle Software, one byte per number in components 128-191 of the
+// input weights of every logo neuron (unused: those neurons never fire and write nothing). It signs a fixed
+// architecture line, the SHA-256 of rete.json as served and the SHA-256 of rete.bin with those numbers set to
+// zero. Public key below, also published at https://particlesoftware.eu/keys/; the private key stays with us.
+const CHIAVE_PUBBLICA = "c9617e11403754eef18f51af37edc32dd6695dd8780106f5844af98acd18ee1d";
+async function verificaSigillo(idx, idxBytes, buf) {
+  const m = marchio[0]; if (!m.logo.size) return "none";
+  const u16 = new Uint16Array(buf), off = idx["b.0.ff.0.weight"].offset, righe = [...m.logo];
+  const area = (r, c) => u16[off + r * 256 + c];
+  let vuota = true; for (const r of righe) for (let c = 128; c < 192; c++) if (area(r, c)) vuota = false;
+  if (vuota) return "none";
+  const P = net.P["b.0.ff.0.weight"];
+  const firma = Uint8Array.from({ length: 64 }, (_, k) => Math.max(0, Math.min(255, Math.round((P[righe[0] * 256 + 128 + k] * 8192 + 255) / 2))));
+  // every logo row must hold exactly the same 64 numbers, and each must be exactly (2b - 255) / 8192
+  for (let k = 0; k < 64; k++) if (P[righe[0] * 256 + 128 + k] !== (2 * firma[k] - 255) / 8192) return "invalid";
+  for (const r of righe) for (let c = 128; c < 192; c++) if (area(r, c) !== area(righe[0], c)) return "invalid";
+  if (!(window.crypto && crypto.subtle)) return "unsupported";
+  const copia = new Uint16Array(u16);
+  for (const r of righe) for (let c = 128; c < 192; c++) copia[off + r * 256 + c] = 0;
+  const h1 = new Uint8Array(await crypto.subtle.digest("SHA-256", idxBytes));
+  const h2 = new Uint8Array(await crypto.subtle.digest("SHA-256", copia.buffer));
+  const pre = new TextEncoder().encode("particlesoftware.eu network seal v2\nbyte-gpt L6 D256 H8 FF1024 gelu\n"), msg = new Uint8Array(pre.length + 64);
+  msg.set(pre); msg.set(h1, pre.length); msg.set(h2, pre.length + 32);
+  let k;
+  try { k = await crypto.subtle.importKey("raw", Uint8Array.from(CHIAVE_PUBBLICA.match(/../g), h => parseInt(h, 16)), { name: "Ed25519" }, false, ["verify"]); }
+  catch (e) { return "unsupported"; }
+  return (await crypto.subtle.verify({ name: "Ed25519" }, k, firma, msg)) ? "valid" : "invalid";
+}
+function trovaMarchio(P) {
+  const D = 256, FF = 1024, out = [];
+  for (let l = 0; l < 6; l++) {
+    const W1 = P[`b.${l}.ff.0.weight`], b1 = P[`b.${l}.ff.0.bias`], W2 = P[`b.${l}.ff.2.weight`], logo = new Set(), bordo = new Set();
+    for (let i = 0; i < FF; i++) {
+      let n1 = 0, n2 = 0, d = 0;
+      for (let c = 0; c < D; c++) { const a = W1[i * D + c], w = W2[c * FF + i]; n1 += a * a; n2 += w * w; d += a * w; }
+      n1 = Math.sqrt(n1); n2 = Math.sqrt(n2);
+      if (n1 > 0 && b1[i] / n1 < -20) logo.add(i);
+      else if (n1 > 0 && n2 > 0 && d / (n1 * n2) < -0.99) bordo.add(i);
+    }
+    out.push({ logo, bordo });
+  }
+  return out;
+}
+$("marchio").onclick = () => { mostraMarchio = !mostraMarchio; $("marchio").textContent = mostraMarchio ? "Hide the watermark" : "Is there a watermark in this neural network?"; $("notamarchio").innerHTML = testoMarchio(); $("notamarchio").hidden = !mostraMarchio; $("marchio").setAttribute("aria-pressed", mostraMarchio); disegna(); if (mostraMarchio) $("notamarchio").scrollIntoView({ block: "nearest", behavior: "smooth" }); };
+$("riaccendi").onclick = () => { if (!net) return; net.silenced.forEach(s => s.clear()); disegna(); $("stato").textContent = ""; };
+$("temp").oninput = () => { $("tempv").textContent = (+$("temp").value).toFixed(2); mostraGara(); };
+let attesaAvvio = null;
+$("avvio").oninput = () => { clearTimeout(attesaAvvio); attesaAvvio = setTimeout(() => { if (!corsa) ricomincia(); }, 400); };
+
+Promise.all([fetch("rete.json").then(r => r.arrayBuffer()), fetch("rete.bin").then(r => r.arrayBuffer())]).then(([idxBytes, buf]) => {
+  const idx = JSON.parse(new TextDecoder().decode(idxBytes));
+  net = new Rete.Net(idx, buf);
+  marchio = trovaMarchio(net.P);
+  verificaSigillo(idx, idxBytes, buf).then(s => { sigillo = s; }, () => { sigillo = "error"; }).then(() => { if (mostraMarchio) $("notamarchio").innerHTML = testoMarchio(); });
+  for (const id of ["scrivi", "passo", "ferma", "riaccendi", "marchio"]) $(id).disabled = false;
+  $("scrivi").textContent = "Write";
+  ricomincia();
+}).catch(() => { $("scrivi").textContent = "Could not load the network"; });
+</script>
+</body>
+</html>
