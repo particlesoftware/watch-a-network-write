@@ -1,12 +1,14 @@
 # Watch a neural network write
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25814037.svg)](https://doi.org/10.5281/zenodo.25814037)
+Paper: *Neural network branding*, DOI [10.5281/zenodo.25814037](https://doi.org/10.5281/zenodo.25814037)
+
 A small but real language model that runs entirely in your browser, in plain JavaScript with no libraries.
 Press a button, watch its neurons light up, read what it writes. What you type never leaves your browser.
 
 Live: https://particlesoftware.eu/network/ (weights `rete.bin`, SHA-256 `eb7931333e45fa2df1c46f6146d35fea3e7fb00c50bc8e458c527c5417cb8113`)
 
 Screenshots of the mark, of a changed copy and of the checker: [DEMO.md](DEMO.md).
-Paper: [Neural network branding](https://doi.org/10.5281/zenodo.25814037) (DOI 10.5281/zenodo.25814037).
 
 ## What it is
 

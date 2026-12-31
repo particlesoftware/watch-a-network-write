@@ -1,0 +1,22 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite the paper."
+title: "Neural network branding"
+authors:
+  - family-names: Silvi
+    given-names: Alessandro
+    orcid: "https://orcid.org/0009-0008-1661-3596"
+    affiliation: "Particle Software (Particle Group SRL)"
+doi: "10.5281/zenodo.25814037"
+date-released: "2026-12-30"
+url: "https://doi.org/10.5281/zenodo.25814037"
+preferred-citation:
+  type: article
+  title: "Neural network branding"
+  authors:
+    - family-names: Silvi
+      given-names: Alessandro
+      orcid: "https://orcid.org/0009-0008-1661-3596"
+  doi: "10.5281/zenodo.25814037"
+  year: 2026
+  publisher:
+    name: Zenodo
