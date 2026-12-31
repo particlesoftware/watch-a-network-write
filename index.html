@@ -299,6 +299,7 @@ Promise.all([fetch("rete.json", { cache: "no-cache" }).then(r => r.arrayBuffer()
   for (const id of ["scrivi", "passo", "ferma", "riaccendi", "marchio"]) $(id).disabled = false;
   $("scrivi").textContent = "Write";
   ricomincia();
+  $("marchio").click();   // the watermark is shown from the start; "Hide the watermark" turns it off
 }).catch(() => { $("scrivi").textContent = "Could not load the network"; });
 </script>
 <script>
